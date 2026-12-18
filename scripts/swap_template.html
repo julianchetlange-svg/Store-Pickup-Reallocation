@@ -124,7 +124,7 @@ td.l.wrap{white-space:normal}
     <div class="sub">Each swap moves two trucks between the same two locations: the low-mileage pickup goes to the high-usage location, and that location's high-mileage truck goes back to the low-usage store.</div>
     <div class="toolbar"><span style="flex:1"></span><button class="btn" id="csvMove">Export CSV</button></div>
     <div class="tscroll" style="max-height:none" id="tMove"></div></div>
-  <div class="card"><h2>Pairing options compared</h2><div class="sub">Total straight-line transfer distance for each way of pairing the same 12 swaps.</div><div id="tAlt"></div></div>
+  <div class="card"><h2>Pairing options compared</h2><div class="sub">Total straight-line transfer distance for each way of pairing the original 12 swaps (excludes the fixed Victoria ⇄ Pharr Central Delivery pair).</div><div id="tAlt"></div></div>
   <div class="card notes"><h2>Assumptions &amp; notes</h2><ul id="notes"></ul></div>
 </main>
 <footer>McCoy's Building Supply · Fleet · Internal use. Sources: 2026 YTD cost-per-mile dataset (Geotab miles Jan–Nov), GPS odometers 11/11/26, store address list, 11/30/26 asset roster.</footer>
@@ -148,7 +148,7 @@ const nameS=(s,n)=>(/^\d+$/.test(s)&&+s<700?s.padStart(3,'0')+' ':'')+n;
 let h='<table class="pair"><thead><tr><th class="l">Low-usage store</th><th>Miles / mo</th><th>Per bus. day</th><th class="l">Truck out (odometer)</th><th></th><th class="l">Receiving location</th><th>Miles / mo</th><th>Per bus. day</th><th class="l">Truck out (odometer)</th><th>Distance</th><th>Odometers end of 2027<br><span class="sm">new truck at busy home / old truck at quiet store</span></th></tr></thead><tbody>';
 R.slice().sort((a,b)=>b.rann-a.rann).forEach(r=>{
   h+=`<tr><td class="l"><b>${nameS(r.ds,r.dname)}</b></td><td>${fmtN(r.dann/12)}</td><td>${(r.dann/BD).toFixed(1)}</td><td class="l">${r.dunit} <span class="sm">(${fmtN(r.dodo)})</span></td><td class="arrow">⇄</td>
-  <td class="l"><b>${nameS(r.rs,r.rname)}</b>${r.rname!==r.rbase?' <span class="sm">· '+r.rbase+'</span>':''}</td><td>${fmtN(r.rann/12)}</td><td>${(r.rann/BD).toFixed(1)}</td><td class="l">${r.runit} <span class="sm">(${fmtN(r.rodo)})</span></td>
+  <td class="l"><b>${nameS(r.rs,r.rname)}</b>${r.rname!==r.rbase?' <span class="sm">· '+r.rbase+'</span>':''}</td><td>${fmtN(r.rann/12)}</td><td>${(r.rann/BD).toFixed(1)}</td><td class="l">${r.runit} <span class="sm">(${fmtN(r.rodo)}${r.odo_est?' est.':''})</span></td>
   <td><b>${fmtN(r.dist)} mi</b></td><td>${fmtN(r.dodo+r.rann)} / ${fmtN(r.rodo+r.dann)}</td></tr>`; });
 h+=`</tbody><tfoot><tr><td class="l">Total — ${N} swaps</td><td>${fmtN(sum(R.map(r=>r.dann))/12)}</td><td></td><td></td><td></td><td></td><td>${fmtN(oldMilesBefore/12)}</td><td></td><td></td><td>${fmtN(dist)} mi</td><td></td></tr></tfoot></table>`;
 $('tPairs').innerHTML=h;
@@ -166,10 +166,10 @@ const AL={distance:'Shortest distance only',mileage:'Best mileage fit only',bala
 $('tAlt').innerHTML='<table style="width:auto"><thead><tr><th class="l">Pairing method</th><th>Total distance</th><th class="l">Note</th></tr></thead><tbody>'+
   ['distance','balanced','mileage'].map(k=>`<tr${k==='balanced'?' style="font-weight:700"':''}><td class="l">${AL[k]}</td><td>${fmtN(P.alt[k].dist)} mi</td><td class="l">${k==='distance'?'Ignores which truck has the lowest odometer':k==='mileage'?'Lowest-mileage trucks on the busiest routes, regardless of distance':'Within ~60 mi of the shortest total while keeping the mileage fit'}</td></tr>`).join('')+'</tbody></table>';
 $('notes').innerHTML=[
-  'Low-usage stores are the 2026 store pickups with the worst combined miles and cost-per-mile rank. Receiving locations are the trucks due for mileage-based replacement in 2027 (three at Millworks, Cleburne, Gainesville, Stephenville, Terrell, Abilene, Taylor, San Marcos, Region 1, Region 6).',
-  'Pairing minimizes a combined score of transfer distance and mileage fit (low-odometer truck × busy location, high-odometer truck × quiet store), solved as an assignment problem across all 12 × 12 combinations.',
+  'Low-usage stores are the 2026 store pickups with the worst combined miles and cost-per-mile rank. Receiving locations are the trucks due for mileage-based replacement in 2027 (three at Millworks, Cleburne, Gainesville, Stephenville, Terrell, Abilene, Taylor, San Marcos, Region 1, Region 6, Pharr Central Delivery).',
+  'Pairing minimizes a combined score of transfer distance and mileage fit (low-odometer truck × busy location, high-odometer truck × quiet store), solved as an assignment problem across all 12 × 12 combinations. The Victoria ⇄ Pharr Central Delivery swap was added afterward as a fixed pair.',
   'Distance is straight-line between store ZIP codes; road miles are estimated at 1.2×. Regional trucks are placed at the city where they bought most of their fuel Sep–Nov 2026: Region 1 (600014) at Palestine, Region 6 (600013) at Odessa.',
-  'Truck 599002 (Region 4) stays with Fleet and is not part of the swap, so Victoria (601008, '+fmtN(P.victoria.odo)+' mi, ~'+fmtN(P.victoria.ann/12)+' mi/month) keeps its pickup.',
+  'Truck 599002 (Region 4) stays with Fleet and is not part of the swap. Victoria (601008) is instead paired with Pharr Central Delivery (599031) so 599031 is not replaced in 2027; 599031\'s odometer is the 11/30/26 fuel-card reading (GPS pending).',
   'Usage is Jan–Nov 2026 Geotab miles annualized (÷11 × 12); per business day uses 307 business days a year. Odometers are GPS readings from 11/11/26.',
   'Store P&amp;L is unchanged — every store keeps a pickup and its flat pickup billing. The savings are the deferred CAPEX and the depreciation of new trucks not bought in 2027. Sale proceeds from retiring the high-mileage trucks are deferred as well.'
 ].map(x=>'<li>'+x+'</li>').join('');
