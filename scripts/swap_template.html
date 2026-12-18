@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>McCoy's Store Pickup Swap Plan — 2027 CAPEX Deferral</title>
+<style>
+:root{
+  --green:#0d5540; --green-2:#13694f; --green-ink:#0a3f30; --yellow:#ffe901; --yellow-soft:#fff8b8;
+  --bg:#f4f5f2; --surface:#fcfcfb; --line:#e3e5df; --line-2:#cfd3ca;
+  --text:#0b0b0b; --text-2:#52514e; --muted:#7c7b76;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300;
+  --bad:#c0392b; --good:#1e7d32;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-size:14px}
+header{background:var(--green);color:#fff;border-bottom:5px solid var(--yellow)}
+.hwrap{max-width:1500px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:18px}
+.hwrap img{height:52px;border-radius:4px}
+.htitle h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px}
+.htitle div{font-size:13px;color:#d6e6dd;margin-top:2px}
+.hright{margin-left:auto;text-align:right;font-size:12px;color:#d6e6dd}
+nav{background:var(--green-ink)}
+nav .nwrap{max-width:1500px;margin:0 auto;padding:0 24px;display:flex;gap:4px}
+nav button{background:none;border:0;color:#cfe0d6;font:inherit;font-weight:600;padding:11px 16px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-bottom-color:var(--yellow)}
+nav button:hover{color:#fff}
+main{max-width:1500px;margin:0 auto;padding:18px 24px 40px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.filters label{display:flex;flex-direction:column;font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px;gap:4px}
+.filters select,.filters input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line-2);border-radius:6px;background:#fff;min-width:120px}
+.filters .reset{margin-left:auto}
+.btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--green);background:#fff;color:var(--green);padding:6px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{background:var(--green);color:#fff}
+.btn.y{background:var(--yellow);border-color:#d9c500;color:var(--green-ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+#tiles{grid-template-columns:repeat(5,1fr)}
+@media(max-width:900px){#tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;border-top:4px solid var(--green)}
+.tile.y{border-top-color:var(--yellow)}
+.tile .k{font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px}
+.tile .v{font-size:26px;font-weight:700;margin-top:4px;color:var(--green-ink);font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted);margin-top:2px}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.card h2{margin:0 0 2px;font-size:15px;color:var(--green-ink)}
+.card .sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-2);margin:4px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend i.ln{height:3px;border-radius:2px;width:16px}
+svg text{font-family:inherit}
+.chart{position:relative}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line-2);border-radius:6px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;min-width:170px;z-index:10}
+.tip b{display:block;margin-bottom:4px;color:var(--green-ink)}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+.tip .r i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--text-2);background:#f0f2ec;position:sticky;top:0;cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}
+th.sorted::after{content:" ▾";color:var(--green)}
+th.sorted.asc::after{content:" ▴"}
+tbody tr:hover{background:var(--yellow-soft)}
+tbody tr.click{cursor:pointer}
+tbody tr.sel{background:#fff3a0}
+tfoot td{font-weight:700;background:#eef2ea;border-top:2px solid var(--green)}
+.tscroll{max-height:640px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;background:#e8efe9;color:var(--green-ink)}
+.pill.d{background:#fde7e2;color:#9a2b17}
+.pill.e{background:var(--yellow-soft);color:#6b5d00}
+.est{color:#8a7700;font-style:italic}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.toolbar input{font:inherit;padding:6px 9px;border:1px solid var(--line-2);border-radius:6px;min-width:240px}
+.muted{color:var(--muted)}
+.hide{display:none}
+.notes h3{font-size:14px;margin:16px 0 6px;color:var(--green-ink)}
+.notes p,.notes li{line-height:1.5;color:var(--text-2)}
+.issue td{white-space:normal;text-align:left;vertical-align:top}
+.issue td.list{font-size:11px;color:var(--muted);max-width:520px;word-break:break-word}
+.detail-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.detail-head h2{margin:0}
+footer{max-width:1500px;margin:0 auto;padding:0 24px 30px;font-size:12px;color:var(--muted)}
+</style>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpis .tile{grid-column:span 2}
+.kpis .tile:nth-child(n+4){grid-column:span 3}
+@media(max-width:900px){.kpis{grid-template-columns:1fr}}
+.tile.big .v{font-size:32px}
+.lead{font-size:14px;line-height:1.55;color:var(--text-2);margin:4px 0 14px;max-width:1100px}
+.arrow{color:var(--green);font-weight:700;padding:0 4px}
+td.l.wrap{white-space:normal}
+</style>
+<style>
+.pair td.l{white-space:normal}
+.arrow{color:var(--green);font-weight:800;font-size:16px}
+.sm{font-size:11px;color:var(--muted)}
+.big2 .v{font-size:30px}
+.kpis{grid-template-columns:repeat(3,1fr)!important}
+.kpis .tile,.kpis .tile:nth-child(n+4){grid-column:auto!important}
+.pair th,.pair td{padding:6px 6px;font-size:12.5px}
+.pair th{white-space:normal;vertical-align:bottom}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <img src="__LOGO__" alt="McCoy's Building Supply">
+  <div class="htitle"><h1>Store Pickup Swap Plan — 2027</h1><div>Trade low-mileage pickups at low-usage stores for high-mileage trucks at busy locations, deferring 2027 pickup replacements one year</div></div>
+  <div class="hright">Usage: Jan–Nov 2026 Geotab, annualized<br>Built <span id="built"></span></div>
+</div></header>
+<main>
+  <div class="card" style="border-left:5px solid var(--yellow)">
+    <h2>Summary</h2>
+    <p class="lead">Every store keeps a pickup. Each low-usage store trades its newer, low-mileage pickup with a location whose high-mileage truck was due for replacement in 2027. The newer truck goes where the miles are; the high-mileage truck finishes its life where it is driven only a few thousand miles a year, lowering its risk and deferring the purchase of a new pickup by a year.</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="card"><h2>Swap pairs</h2>
+    <div class="sub">Pairs are chosen to keep transfer distance low <b>and</b> to put the lowest-mileage trucks on the busiest routes and the highest-mileage trucks at the quietest stores. Projected odometers add one year of miles at the truck's new home (2026 pace).</div>
+    <div class="tscroll" style="max-height:none" id="tPairs"></div></div>
+  <div class="card"><h2>Pairing options compared</h2><div class="sub">Total straight-line transfer distance for each way of pairing the same 12 swaps.</div><div id="tAlt"></div></div>
+  <div class="card notes"><h2>Assumptions &amp; notes</h2><ul id="notes"></ul></div>
+</main>
+<footer>McCoy's Building Supply · Fleet · Internal use. Sources: 2026 YTD cost-per-mile dataset (Geotab miles Jan–Nov), GPS odometers 11/11/26, store address list, 11/30/26 asset roster.</footer>
+<script>
+const P = __DATA__;
+const $=id=>document.getElementById(id), sum=a=>a.reduce((x,y)=>x+y,0);
+const fmt$=v=>(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString(), fmtN=v=>Math.round(v).toLocaleString();
+const R=P.rows, N=R.length, nt=P.new_truck, BD=P.bdays, ROAD=1.2;
+$('built').textContent=P.built;
+const dist=sum(R.map(r=>r.dist)), capex=nt*N, depAv=nt/60*12*N, rtAv=nt*(P.rates.tax+P.rates.reg)*12*N;
+const oldMilesBefore=sum(R.map(r=>r.rann)), oldMilesAfter=sum(R.map(r=>r.dann));
+$('kpis').innerHTML=[
+  ['CAPEX deferred to 2028',fmt$(capex),N+' replacement pickups × '+fmt$(nt)+' delivered','y big2'],
+  ['2027 depreciation not added',fmt$(depAv),'plus '+fmt$(rtAv)+' registration & taxes on new trucks','y big2'],
+  ['Miles off the high-mileage trucks',fmtN(oldMilesBefore-oldMilesAfter)+' / yr','2027 miles on the '+N+' oldest trucks: '+fmtN(oldMilesBefore)+' → '+fmtN(oldMilesAfter),'big2'],
+  ['Pickups swapped',N+' pairs',(N*2)+' trucks move · every store keeps a pickup',''],
+  ['Transfer distance',fmtN(dist)+' mi','straight-line between ZIPs · ~'+fmtN(dist*ROAD)+' road mi per one-way leg',''],
+  ['Est. transfer driving',fmtN(dist*ROAD*2)+' mi','both trucks drive each leg · avg '+fmtN(dist/N)+' mi per pair','']
+].map(([k,v,s,c])=>`<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+const nameS=(s,n)=>(/^\d+$/.test(s)&&+s<700?s.padStart(3,'0')+' ':'')+n;
+let h='<table class="pair"><thead><tr><th class="l">Low-usage store</th><th>Miles / mo</th><th>Per bus. day</th><th class="l">Truck out (odometer)</th><th></th><th class="l">Receiving location</th><th>Miles / mo</th><th>Per bus. day</th><th class="l">Truck out (odometer)</th><th>Distance</th><th>Odometers end of 2027<br><span class="sm">new truck at busy home / old truck at quiet store</span></th></tr></thead><tbody>';
+R.slice().sort((a,b)=>b.rann-a.rann).forEach(r=>{
+  h+=`<tr><td class="l"><b>${nameS(r.ds,r.dname)}</b></td><td>${fmtN(r.dann/12)}</td><td>${(r.dann/BD).toFixed(1)}</td><td class="l">${r.dunit} <span class="sm">(${fmtN(r.dodo)})</span></td><td class="arrow">⇄</td>
+  <td class="l"><b>${nameS(r.rs,r.rname)}</b>${r.rname!==r.rbase?' <span class="sm">· '+r.rbase+'</span>':''}</td><td>${fmtN(r.rann/12)}</td><td>${(r.rann/BD).toFixed(1)}</td><td class="l">${r.runit} <span class="sm">(${fmtN(r.rodo)})</span></td>
+  <td><b>${fmtN(r.dist)} mi</b></td><td>${fmtN(r.dodo+r.rann)} / ${fmtN(r.rodo+r.dann)}</td></tr>`; });
+h+=`</tbody><tfoot><tr><td class="l">Total — ${N} swaps</td><td>${fmtN(sum(R.map(r=>r.dann))/12)}</td><td></td><td></td><td></td><td></td><td>${fmtN(oldMilesBefore/12)}</td><td></td><td></td><td>${fmtN(dist)} mi</td><td></td></tr></tfoot></table>`;
+$('tPairs').innerHTML=h;
+const AL={distance:'Shortest distance only',mileage:'Best mileage fit only',balanced:'Balanced (used)'};
+$('tAlt').innerHTML='<table style="width:auto"><thead><tr><th class="l">Pairing method</th><th>Total distance</th><th class="l">Note</th></tr></thead><tbody>'+
+  ['distance','balanced','mileage'].map(k=>`<tr${k==='balanced'?' style="font-weight:700"':''}><td class="l">${AL[k]}</td><td>${fmtN(P.alt[k].dist)} mi</td><td class="l">${k==='distance'?'Ignores which truck has the lowest odometer':k==='mileage'?'Lowest-mileage trucks on the busiest routes, regardless of distance':'Within ~60 mi of the shortest total while keeping the mileage fit'}</td></tr>`).join('')+'</tbody></table>';
+$('notes').innerHTML=[
+  'Low-usage stores are the 2026 store pickups with the worst combined miles and cost-per-mile rank. Receiving locations are the trucks due for mileage-based replacement in 2027 (three at Millworks, Cleburne, Gainesville, Stephenville, Terrell, Abilene, Taylor, San Marcos, Region 1, Region 6).',
+  'Pairing minimizes a combined score of transfer distance and mileage fit (low-odometer truck × busy location, high-odometer truck × quiet store), solved as an assignment problem across all 12 × 12 combinations.',
+  'Distance is straight-line between store ZIP codes; road miles are estimated at 1.2×. Regional trucks are placed at the city where they bought most of their fuel Sep–Nov 2026: Region 1 (600014) at Palestine, Region 6 (600013) at Odessa.',
+  'Truck 599002 (Region 4) stays with Fleet and is not part of the swap, so Victoria (601008, '+fmtN(P.victoria.odo)+' mi, ~'+fmtN(P.victoria.ann/12)+' mi/month) keeps its pickup.',
+  'Usage is Jan–Nov 2026 Geotab miles annualized (÷11 × 12); per business day uses 307 business days a year. Odometers are GPS readings from 11/11/26.',
+  'Store P&amp;L is unchanged — every store keeps a pickup and its flat pickup billing. The savings are the deferred CAPEX and the depreciation of new trucks not bought in 2027. Sale proceeds from retiring the high-mileage trucks are deferred as well.'
+].map(x=>'<li>'+x+'</li>').join('');
+</script>
+</body>
+</html>
