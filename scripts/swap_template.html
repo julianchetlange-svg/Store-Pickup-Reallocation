@@ -114,7 +114,7 @@ td.l.wrap{white-space:normal}
 <main>
   <div class="card" style="border-left:5px solid var(--yellow)">
     <h2>Summary</h2>
-    <p class="lead">Every store keeps a pickup. Each low-usage store trades its newer, low-mileage pickup with a location whose high-mileage truck was due for replacement in 2027. The newer truck goes where the miles are; the high-mileage truck finishes its life where it is driven only a few thousand miles a year, lowering its risk and deferring the purchase of a new pickup by a year.</p>
+    <p class="lead">Every store keeps a pickup. Each low-usage store trades its newer, low-mileage pickup with a location whose high-mileage truck was due for replacement in 2027. The newer truck goes where the miles are; the high-mileage truck finishes its life where it is driven only a few thousand miles a year, lowering its risk and deferring the purchase of a new pickup by a year. Separately, Pharr Central Delivery gave up its spare pickup (599029), which replaces Millworks' 599007 as already planned; 599007 is retired.</p>
     <div class="kpis" id="kpis"></div>
   </div>
   <div class="card"><h2>Swap pairs</h2>
@@ -140,7 +140,7 @@ $('kpis').innerHTML=[
   ['CAPEX deferred to 2028',fmt$(capex),'All '+N+' pickups in the 2027 budget × '+fmt$(nt),'y big2'],
   ['2027 depreciation not added',fmt$(depAv),'plus '+fmt$(rtAv)+' registration & taxes on new trucks','y big2'],
   ['Miles off the high-mileage trucks',fmtN(oldMilesBefore-oldMilesAfter)+' / yr','2027 miles on the '+N+' oldest trucks: '+fmtN(oldMilesBefore)+' → '+fmtN(oldMilesAfter),'big2'],
-  ['Pickups swapped',N+' pairs',(N*2)+' trucks move · every store keeps a pickup',''],
+  ['Pickups swapped',N+' pairs',(N*2)+' trucks move · plus 599029 replaces 599007 at Millworks',''],
   ['Transfer distance',fmtN(dist)+' mi','straight-line between ZIPs · ~'+fmtN(dist*ROAD)+' road mi per one-way leg',''],
   ['Est. transfer driving',fmtN(dist*ROAD*2)+' mi','both trucks drive each leg · avg '+fmtN(dist/N)+' mi per pair','']
 ].map(([k,v,s,c])=>`<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
@@ -151,6 +151,10 @@ R.slice().sort((a,b)=>b.rann-a.rann).forEach(r=>{
   <td class="l"><b>${nameS(r.rs,r.rname)}</b>${r.rname!==r.rbase?' <span class="sm">· '+r.rbase+'</span>':''}</td><td>${fmtN(r.rann/12)}</td><td>${(r.rann/BD).toFixed(1)}</td><td class="l">${r.runit} <span class="sm">(${fmtN(r.rodo)}${r.odo_est?' est.':''})</span></td>
   <td><b>${fmtN(r.dist)} mi</b></td><td>${fmtN(r.dodo+r.rann)} / ${fmtN(r.rodo+r.dann)}</td></tr>`; });
 h+=`</tbody><tfoot><tr><td class="l">Total — ${N} swaps</td><td>${fmtN(sum(R.map(r=>r.dann))/12)}</td><td></td><td></td><td></td><td></td><td>${fmtN(oldMilesBefore/12)}</td><td></td><td></td><td>${fmtN(dist)} mi</td><td></td></tr></tfoot></table>`;
+const XR=X.find(x=>x.covers), XO=X.find(x=>!x.covers);
+if(XR){ h=h.replace('</tbody><tfoot>',`<tr style="border-top:3px solid var(--green);background:#fffbe0"><td class="l" colspan="4"><b>Reassignment</b> · Pharr Central Delivery gave up its spare pickup</td><td class="arrow">→</td>
+  <td class="l"><b>450 Millworks</b> <span class="sm">· New Braunfels</span></td><td>${fmtN(XR.yr/12)}</td><td>${(XR.yr/BD).toFixed(1)}</td><td class="l"><b>${XR.unit}</b> <span class="sm">(${fmtN(XR.odo)} est.)</span> replaces <b>${XO.unit}</b> <span class="sm">(${fmtN(XO.odo)}) → retire / sell</span></td>
+  <td><b>${fmtN(XR.dist)} mi</b></td><td>${fmtN(XR.odo+XR.yr)} / —</td></tr></tbody><tfoot>`); }
 $('tPairs').innerHTML=h;
 // movement plan: two moves per swap
 const MV=[]; R.slice().sort((a,b)=>b.rann-a.rann).forEach((r,i)=>{
@@ -159,9 +163,9 @@ const MV=[]; R.slice().sort((a,b)=>b.rann-a.rann).forEach((r,i)=>{
   MV.push({sw:i+1,unit:r.runit,odo:r.rodo,dir:'High mileage → low-usage store',from:hi,to:lo,dist:r.dist,yr:r.dann}); });
 let hm='<table class="pair"><thead><tr><th>Swap</th><th class="l">Unit</th><th>Odometer</th><th class="l">Move</th><th class="l">From</th><th></th><th class="l">To</th><th>Distance</th><th>Miles / yr at new home</th></tr></thead><tbody>';
 MV.forEach((m,k)=>{ hm+=`<tr${k%2===0?' style="border-top:2px solid var(--line-2)"':''}><td>${k%2===0?'<b>'+m.sw+'</b>':''}</td><td class="l"><b>${m.unit}</b></td><td>${fmtN(m.odo)}</td><td class="l">${m.dir.startsWith('Low')?'<span class="pill">'+m.dir+'</span>':'<span class="pill e">'+m.dir+'</span>'}</td><td class="l">${m.from}</td><td class="arrow">→</td><td class="l">${m.to}</td><td>${fmtN(m.dist)} mi</td><td>${fmtN(m.yr)}</td></tr>`; });
-X.forEach((m,k)=>{ hm+=`<tr${k===0?' style="border-top:3px solid var(--green)"':''}><td>${k===0?'<b>Other</b>':''}</td><td class="l"><b>${m.unit}</b></td><td>${fmtN(m.odo)}${m.odo_est?' <span class="sm">est.</span>':''}</td><td class="l"><span class="pill${m.covers?'':' e'}">${m.dir}</span></td><td class="l">${m.frm}</td><td class="arrow">→</td><td class="l">${m.to}</td><td>${m.dist?fmtN(m.dist)+' mi':'—'}</td><td>${m.yr?fmtN(m.yr):'—'}</td></tr>`; });
+X.forEach((m,k)=>{ hm+=`<tr${k===0?' style="border-top:3px solid var(--green)"':''}><td>${k===0?'<b>Reassign</b>':''}</td><td class="l"><b>${m.unit}</b></td><td>${fmtN(m.odo)}${m.odo_est?' <span class="sm">est.</span>':''}</td><td class="l"><span class="pill${m.covers?'':' e'}">${m.dir}</span></td><td class="l">${m.frm}</td><td class="arrow">→</td><td class="l">${m.to}</td><td>${m.dist?fmtN(m.dist)+' mi':'—'}</td><td>${m.yr?fmtN(m.yr):'—'}</td></tr>`; });
 $('tMove').innerHTML=hm+'</tbody></table>';
-$('csvMove').onclick=()=>{ const csv=['Swap,Unit,Odometer,Move,From,To,Distance (mi),Miles per year at new home'].concat(MV.map(m=>[m.sw,m.unit,m.odo,'"'+m.dir+'"','"'+m.from+'"','"'+m.to+'"',Math.round(m.dist),Math.round(m.yr)].join(','))).concat(X.map(m=>['Other',m.unit,m.odo,'"'+m.dir+'"','"'+m.frm+'"','"'+m.to+'"',Math.round(m.dist),Math.round(m.yr)].join(','))).join('\n');
+$('csvMove').onclick=()=>{ const csv=['Swap,Unit,Odometer,Move,From,To,Distance (mi),Miles per year at new home'].concat(MV.map(m=>[m.sw,m.unit,m.odo,'"'+m.dir+'"','"'+m.from+'"','"'+m.to+'"',Math.round(m.dist),Math.round(m.yr)].join(','))).concat(X.map(m=>['Reassignment',m.unit,m.odo,'"'+m.dir+'"','"'+m.frm+'"','"'+m.to+'"',Math.round(m.dist),Math.round(m.yr)].join(','))).join('\n');
   const b=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='mccoys_pickup_movement_plan.csv'; a.click(); };
 const AL={distance:'Shortest distance only',mileage:'Best mileage fit only',balanced:'Balanced (used)'};
 $('tAlt').innerHTML='<table style="width:auto"><thead><tr><th class="l">Pairing method</th><th>Total distance</th><th class="l">Note</th></tr></thead><tbody>'+
