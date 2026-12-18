@@ -120,6 +120,10 @@ td.l.wrap{white-space:normal}
   <div class="card"><h2>Swap pairs</h2>
     <div class="sub">Pairs are chosen to keep transfer distance low <b>and</b> to put the lowest-mileage trucks on the busiest routes and the highest-mileage trucks at the quietest stores. Projected odometers add one year of miles at the truck's new home (2026 pace).</div>
     <div class="tscroll" style="max-height:none" id="tPairs"></div></div>
+  <div class="card"><h2>Movement plan</h2>
+    <div class="sub">Each swap moves two trucks between the same two locations: the low-mileage pickup goes to the high-usage location, and that location's high-mileage truck goes back to the low-usage store.</div>
+    <div class="toolbar"><span style="flex:1"></span><button class="btn" id="csvMove">Export CSV</button></div>
+    <div class="tscroll" style="max-height:none" id="tMove"></div></div>
   <div class="card"><h2>Pairing options compared</h2><div class="sub">Total straight-line transfer distance for each way of pairing the same 12 swaps.</div><div id="tAlt"></div></div>
   <div class="card notes"><h2>Assumptions &amp; notes</h2><ul id="notes"></ul></div>
 </main>
@@ -148,6 +152,16 @@ R.slice().sort((a,b)=>b.rann-a.rann).forEach(r=>{
   <td><b>${fmtN(r.dist)} mi</b></td><td>${fmtN(r.dodo+r.rann)} / ${fmtN(r.rodo+r.dann)}</td></tr>`; });
 h+=`</tbody><tfoot><tr><td class="l">Total — ${N} swaps</td><td>${fmtN(sum(R.map(r=>r.dann))/12)}</td><td></td><td></td><td></td><td></td><td>${fmtN(oldMilesBefore/12)}</td><td></td><td></td><td>${fmtN(dist)} mi</td><td></td></tr></tfoot></table>`;
 $('tPairs').innerHTML=h;
+// movement plan: two moves per swap
+const MV=[]; R.slice().sort((a,b)=>b.rann-a.rann).forEach((r,i)=>{
+  const lo=nameS(r.ds,r.dname), hi=nameS(r.rs,r.rname)+(r.rname!==r.rbase?' ('+r.rbase+')':'');
+  MV.push({sw:i+1,unit:r.dunit,odo:r.dodo,dir:'Low mileage → high-usage location',from:lo,to:hi,dist:r.dist,yr:r.rann});
+  MV.push({sw:i+1,unit:r.runit,odo:r.rodo,dir:'High mileage → low-usage store',from:hi,to:lo,dist:r.dist,yr:r.dann}); });
+let hm='<table class="pair"><thead><tr><th>Swap</th><th class="l">Unit</th><th>Odometer</th><th class="l">Move</th><th class="l">From</th><th></th><th class="l">To</th><th>Distance</th><th>Miles / yr at new home</th></tr></thead><tbody>';
+MV.forEach((m,k)=>{ hm+=`<tr${k%2===0?' style="border-top:2px solid var(--line-2)"':''}><td>${k%2===0?'<b>'+m.sw+'</b>':''}</td><td class="l"><b>${m.unit}</b></td><td>${fmtN(m.odo)}</td><td class="l">${m.dir.startsWith('Low')?'<span class="pill">'+m.dir+'</span>':'<span class="pill e">'+m.dir+'</span>'}</td><td class="l">${m.from}</td><td class="arrow">→</td><td class="l">${m.to}</td><td>${fmtN(m.dist)} mi</td><td>${fmtN(m.yr)}</td></tr>`; });
+$('tMove').innerHTML=hm+'</tbody></table>';
+$('csvMove').onclick=()=>{ const csv=['Swap,Unit,Odometer,Move,From,To,Distance (mi),Miles per year at new home'].concat(MV.map(m=>[m.sw,m.unit,m.odo,'"'+m.dir+'"','"'+m.from+'"','"'+m.to+'"',Math.round(m.dist),Math.round(m.yr)].join(','))).join('\n');
+  const b=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='mccoys_pickup_movement_plan.csv'; a.click(); };
 const AL={distance:'Shortest distance only',mileage:'Best mileage fit only',balanced:'Balanced (used)'};
 $('tAlt').innerHTML='<table style="width:auto"><thead><tr><th class="l">Pairing method</th><th>Total distance</th><th class="l">Note</th></tr></thead><tbody>'+
   ['distance','balanced','mileage'].map(k=>`<tr${k==='balanced'?' style="font-weight:700"':''}><td class="l">${AL[k]}</td><td>${fmtN(P.alt[k].dist)} mi</td><td class="l">${k==='distance'?'Ignores which truck has the lowest odometer':k==='mileage'?'Lowest-mileage trucks on the busiest routes, regardless of distance':'Within ~60 mi of the shortest total while keeping the mileage fit'}</td></tr>`).join('')+'</tbody></table>';
