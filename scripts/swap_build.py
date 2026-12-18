@@ -20,7 +20,10 @@ donors=[('34','600008'),('84','601030'),('35','600005'),('101','601039'),('96','
 # receiving locations (truck out); regional trucks based where they fuel (Sep–Nov fuel card cities)
 # 12/18/26: 599007 is covered by Pharr CD spare 599029 and retired; 599031 (Pharr CD) and 599013 (Region 2, fuels in Gainesville) added
 recv=[('450','599019','450'),('450','599004','450'),('52','599003','52'),('63','598008','63'),('8','596007','8'),('67','600006','67'),
-      ('18','596002','18'),('53','599025','53'),('70','597002','70'),('761','600014','32'),('766','600013','35'),('355CD','599031','355'),('762','599013','63')]
+      ('18','596002','18'),('53','599025','53'),('70','597002','70'),('761','600014','32'),('766','600013','35'),('355CD','599031','355')]
+# receivers = the 12 pickups in the 2027 budget plan (12/18/26); 599013 is not budgeted
+BUDGET={'599003','599004','599019','600006','600013','598008','599031','600014','596002','596007','599025','597002'}
+assert {u for _,u,_ in recv}==BUDGET
 NAME={'450':'Millworks','761':'Region 1','762':'Region 2','766':'Region 6','355CD':'Pharr Central Delivery'}
 nm=lambda s: NAME[s] if s in NAME else Z[s][0]
 Dm=np.array([[hav(ll(Z[a][2]),ll(Z[b][2])) for (_,_,b) in recv] for (a,_) in donors])
@@ -44,7 +47,10 @@ for i,j in P:
     rows.append(dict(ds=ds,dname=nm(ds),dcity=Z[ds][1],dunit=du,dodo=GPS[du],dann=ud[i],rs=rs,rname=nm(rs),rbase=Z[rb][1],runit=ru,rodo=GPS[ru],rann=ur[j],dist=Dm[i,j],
                      dtype=A[du]['t'],rtype=A[ru]['t'],dorig=A[du]['o'],rorig=A[ru]['o'],odo_est=ru in EST))
     print(f"{ds:>4} {nm(ds):<15} {du} ({GPS[du]:>6}, {ud[i]:>6.0f}/yr) <-> {ru} ({GPS[ru]:>6}) {nm(rs):<12} base {Z[rb][1]:<12} {ur[j]:>6.0f}/yr  {Dm[i,j]:5.0f} mi")
+paired={donors[i][1] for i,_ in P}
+unpaired=[dict(store=ds,name=nm(ds),unit=du,odo=GPS[du],ann=ann(du)) for ds,du in donors if du not in paired]
+print('unpaired', unpaired)
 alt={k:dict(dist=float(stats(p)['dist']), pairs=[[donors[i][1],recv[j][1]] for i,j in p]) for k,p in opts.items()}
 json.dump(dict(rows=rows, alt=alt, new_truck=55000, rates=d['rates'], bdays=307, built=pd.Timestamp.today().strftime('%Y-%m-%d'),
-               extra=[dict(unit='599029',odo=GPS['599029'],odo_est=True,frm='Pharr Central Delivery (Pharr)',to='450 Millworks (New Braunfels)',dist=hav(ll(Z['355'][2]),ll(Z['450'][2])),yr=ann('599007'),covers='599007',dir='Spare → covers 599007'),
+               unpaired=unpaired, extra=[dict(unit='599029',odo=GPS['599029'],odo_est=True,frm='Pharr Central Delivery (Pharr)',to='450 Millworks (New Braunfels)',dist=hav(ll(Z['355'][2]),ll(Z['450'][2])),yr=ann('599007'),covers='599007',dir='Spare → covers 599007'),
                      dict(unit='599007',odo=GPS['599007'],odo_est=False,frm='450 Millworks (New Braunfels)',to='Retire / sell',dist=0,yr=0,dir='Retire')]), open('swap.json','w'))
